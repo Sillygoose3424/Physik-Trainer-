@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Bewegung verstehen - s-t- und v-t-Diagramme</title>
+<style>
+/* ============================================================
+   DESIGN-VARIABLEN: Hellmodus ist Standard, Dunkelmodus folgt
+   automatisch prefers-color-scheme und kann manuell umgeschaltet
+   werden (data-theme am <html>-Element). Kontraste AA-geprueft.
+   ============================================================ */
+:root{
+  --bg:#f4f6f9; --surface:#ffffff; --surface2:#e9edf3;
+  --text:#1b1f24; --text-dim:#49525d;
+  --border:#c3cad4;
+  --accent:#0b57d0; --accent-text:#ffffff;
+  --ok:#146c2e; --ok-bg:#ddefe2;
+  --err:#b3261e; --err-bg:#fbe4e1;
+  --grid:#dde3ea; --axis:#5a6470;
+  --curve1:#0b57d0; --curve2:#c2410c; --point:#c2410c;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12151a; --surface:#1b2027; --surface2:#242b34;
+    --text:#e6eaf0; --text-dim:#a8b2bd;
+    --border:#3a434f;
+    --accent:#a8c7fa; --accent-text:#0a2a5e;
+    --ok:#7fd696; --ok-bg:#1d3527;
+    --err:#f6aaa4; --err-bg:#3f2320;
+    --grid:#2c343e; --axis:#9aa5b1;
+    --curve1:#8ab4f8; --curve2:#f5a15d; --point:#f5a15d;
+  }
+}
+[data-theme="dark"]{
+  --bg:#12151a; --surface:#1b2027; --surface2:#242b34;
+  --text:#e6eaf0; --text-dim:#a8b2bd;
+  --border:#3a434f;
+  --accent:#a8c7fa; --accent-text:#0a2a5e;
+  --ok:#7fd696; --ok-bg:#1d3527;
+  --err:#f6aaa4; --err-bg:#3f2320;
+  --grid:#2c343e; --axis:#9aa5b1;
+  --curve1:#8ab4f8; --curve2:#f5a15d; --point:#f5a15d;
+}
+[data-theme="light"]{
+  --bg:#f4f6f9; --surface:#ffffff; --surface2:#e9edf3;
+  --text:#1b1f24; --text-dim:#49525d;
+  --border:#c3cad4;
+  --accent:#0b57d0; --accent-text:#ffffff;
+  --ok:#146c2e; --ok-bg:#ddefe2;
+  --err:#b3261e; --err-bg:#fbe4e1;
+  --grid:#dde3ea; --axis:#5a6470;
+  --curve1:#0b57d0; --curve2:#c2410c; --point:#c2410c;
+}
+
+/* ============================================================
+   GRUNDLAYOUT (Mobile First, keine horizontale Scrollbar ab 360 px)
+   ============================================================ */
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:16px; line-height:1.45; -webkit-text-size-adjust:100%;
+}
+.app{max-width:780px;margin:0 auto;padding:0 12px 56px}
+.app-header{padding:14px 0 4px}
+.header-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+h1{font-size:1.3rem;margin:0}
+.subtitle{margin:2px 0 0;color:var(--text-dim);font-size:.9rem}
+.header-actions{display:flex;gap:8px;flex-wrap:wrap}
+h2{font-size:1.08rem;margin:0 0 8px}
+h3{font-size:1rem;margin:0 0 6px}
+p{margin:8px 0}
+.dim{color:var(--text-dim);font-size:.9rem}
+
+/* Tabs */
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+.tab-btn{min-height:44px;padding:8px 2px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-size:.82rem;font-weight:600;cursor:pointer}
+.tab-btn[aria-selected="true"]{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+
+/* Buttons, Karten, Formulare (Tippflaehen mind. 44 px) */
+.btn{min-height:44px;padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.95rem;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.btn.small{min-height:44px;padding:8px 10px;font-size:.85rem}
+.btn:disabled{opacity:.5;cursor:default}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;margin:12px 0}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}
+input[type="range"]{width:100%;min-height:44px;accent-color:var(--accent)}
+input[type="number"],input[type="text"]{width:100%;min-height:44px;padding:8px 10px;font-size:1rem;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)}
+label.field{display:block;font-size:.85rem;color:var(--text-dim);margin:6px 0}
+label.field input{margin-top:4px}
+.optlabel{display:flex;align-items:center;gap:10px;min-height:44px;font-size:.95rem;color:var(--text);cursor:pointer}
+.optlabel input{width:auto;min-height:0;accent-color:var(--accent)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ul.plain{margin:6px 0;padding-left:18px}
+li{margin:6px 0}
+
+/* Rueckmeldungen */
+.feedback{border-radius:8px;padding:10px;margin:8px 0;font-size:.92rem}
+.feedback.ok{background:var(--ok-bg);color:var(--ok)}
+.feedback.err{background:var(--err-bg);color:var(--err)}
+.feedback.info{background:var(--surface2);color:var(--text)}
+
+/* Diagramme */
+canvas.diagram{display:block;width:100%;height:230px;background:var(--surface);border:1px solid var(--border);border-radius:8px;touch-action:none}
+
+/* Meterskala der Experimente */
+.scale{position:relative;height:58px;margin:8px 0 2px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.scale-marker{position:absolute;top:6px;left:0;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--point);border:2px solid var(--surface)}
+.scale-ticks{position:absolute;left:0;right:0;bottom:2px;display:flex;justify-content:space-between;font-size:.7rem;color:var(--text-dim);padding:0 6px}
+.scale-label{position:absolute;top:28px;transform:translateX(-50%);font-size:.72rem;font-weight:700;color:var(--text);white-space:nowrap}
+.live-mark{min-height:22px;font-weight:700;color:var(--accent);font-size:.85rem}
+.values{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.value-box{background:var(--surface2);border-radius:8px;padding:8px 4px;text-align:center}
+.value-box .num{font-size:1.05rem;font-weight:700;overflow-wrap:anywhere}
+.value-box .lbl{font-size:.7rem;color:var(--text-dim);margin-top:2px}
+
+/* Mehrfachwahl-Optionen */
+.qopt{display:block;width:100%;text-align:left;min-height:44px;margin:6px 0;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.92rem;cursor:pointer}
+.qopt.selected{border-color:var(--accent);outline:2px solid var(--accent)}
+.qopt.correct{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.qopt.wrong{background:var(--err-bg);border-color:var(--err);color:var(--err)}
+.qopt:disabled{cursor:default}
+
+/* Lernkarten */
+.flipcard{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px;min-height:150px;display:flex;flex-direction:column;justify-content:center;margin:10px 0}
+.flipcard .front{font-weight:700;font-size:1.05rem}
+.flipcard .back{margin-top:10px;font-size:.95rem}
+
+/* Klassenarbeits-Overlay */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;padding:16px;z-index:40;overflow:auto}
+.overlay[hidden]{display:none}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;max-width:640px;width:100%;padding:16px}
+.ka-timer{font-weight:700;font-size:1.1rem;color:var(--accent)}
+.seg-list{margin:6px 0 0;padding-left:18px;font-size:.9rem}
+.seg-list li{margin:3px 0}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ==========================================================
+       KOPF: Titel, Design-Umschalter, Klassenarbeits-Modus
+       ========================================================== -->
+  <header class="app-header">
+    <div class="header-row">
+      <div>
+        <h1>Bewegung verstehen</h1>
+        <p class="subtitle">s-t- und v-t-Diagramme, Klasse 8/9</p>
+      </div>
+      <div class="header-actions">
+        <button id="btnTheme" class="btn small">Dunkel</button>
+        <button id="btnKA" class="btn small">Klassenarbeit</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==========================================================
+       TAB-NAVIGATION
+       ========================================================== -->
+  <nav class="tabs" role="tablist" aria-label="Bereiche">
+    <button class="tab-btn" data-tab="experimente" aria-selected="true">Experimente</button>
+    <button class="tab-btn" data-tab="zeichnen" aria-selected="false">Zeichnen</button>
+    <button class="tab-btn" data-tab="karten" aria-selected="false">Karten</button>
+    <button class="tab-btn" data-tab="detektiv" aria-selected="false">Detektiv</button>
+  </nav>
+
+  <main>
+
+  <!-- ==========================================================
+       TAB 1: EXPERIMENTE (Vorhersagen - Beobachten - Erklären)
+       ========================================================== -->
+  <section id="tab-experimente" role="tabpanel">
+    <div id="expList" class="card">
+      <h2>Experimente: Vorhersagen, Beobachten, Erklären</h2>
+      <p class="dim">Wähle ein Szenario. Beantworte zuerst die Vorhersage-Fragen, starte dann die Messfahrt und vergleiche deine Vorhersage mit der Messung.</p>
+      <div id="scenList"></div>
+    </div>
+
+    <div id="expDetail" hidden>
+      <div class="card">
+        <button id="btnBackList" class="btn small">Zurück zur Auswahl</button>
+        <h2 id="scenTitle" style="margin-top:10px"></h2>
+        <p id="scenDesc" class="dim"></p>
+      </div>
+
+      <div class="card">
+        <h3>Schritt 1: Vorhersage-Check</h3>
+        <div id="predBox"></div>
+        <p class="dim" id="predHint"></p>
+        <button id="btnStart" class="btn primary" disabled>Messfahrt starten</button>
+      </div>
+
+      <div class="card">
+        <h3>Schritt 2: Messfahrt beobachten</h3>
+        <div id="liveMark" class="live-mark"></div>
+        <div class="scale" id="scaleTrack">
+          <div class="scale-marker" id="scaleMarker"></div>
+          <div class="scale-ticks" id="scaleTicks"></div>
+          <div id="scaleLabels"></div>
+        </div>
+        <div class="values">
+          <div class="value-box"><div class="num" id="valS">0 m</div><div class="lbl">Ort s</div></div>
+          <div class="value-box"><div class="num" id="valV">0 m/s</div><div class="lbl">Geschwindigkeit v</div></div>
+          <div class="value-box"><div class="num" id="valVbar">0 m/s</div><div class="lbl">Mittel v̅</div></div>
+        </div>
+        <canvas id="stCanvas" class="diagram"></canvas>
+        <canvas id="vtCanvas" class="diagram" style="margin-top:10px"></canvas>
+        <div class="controls">
+          <button id="btnPlay" class="btn primary">Abspielen</button>
+          <button id="btnReset" class="btn">Von vorn</button>
+          <button id="btnBack1" class="btn small">1 s zurück</button>
+          <button id="btnFwd1" class="btn small">1 s weiter</button>
+        </div>
+        <label class="optlabel"><input type="checkbox" id="chkStep"> Schritt-für-Schritt-Modus (nur mit den 1-s-Tasten)</label>
+        <label class="field">Zeitregler (vor- und zurückspulen)</label>
+        <input type="range" id="timeRange" min="0" max="10" step="0.1" value="0" aria-label="Zeitregler">
+        <p class="dim">Zeit t: <span id="valT">0,0 s</span></p>
+      </div>
+
+      <div class="card" id="resultCard" hidden>
+        <h3>Schritt 3: Vergleich und Erklärung</h3>
+        <div id="predResult"></div>
+        <div class="controls"><button id="btnFeyn" class="btn">Neue Erklärung</button></div>
+        <p id="feynText" class="feedback info"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       TAB 2: ZEICHNEN (Zeichen-Labor und Aufgaben)
+       ========================================================== -->
+  <section id="tab-zeichnen" role="tabpanel" hidden>
+    <div class="card">
+      <h2>Zeichen-Labor</h2>
+      <p class="dim">Gelöste Aufgaben (gespeichert): <span id="solvedCount">0</span></p>
+    </div>
+
+    <div class="card">
+      <h3>1) Von s-t nach v-t: Punkte antippen</h3>
+      <p class="dim">Tippe Punkte in das obere s-t-Diagramm. Die App berechnet für jeden Abschnitt die Steigung v = Δs / Δt und zeichnet darunter automatisch das v-t-Stufendiagramm - auch mit negativen Geschwindigkeiten bei Rückwärtsfahrt.</p>
+      <div class="controls">
+        <button id="btnTask" class="btn primary">Aufgabe</button>
+        <button id="btnUndo" class="btn small">Letzten Punkt löschen</button>
+        <button id="btnClear" class="btn small">Alles löschen</button>
+        <button id="btnCheckTask" class="btn" hidden>Prüfen</button>
+      </div>
+      <label class="optlabel"><input type="checkbox" id="chkSnap" checked> Snap-Hilfe: Am Raster einrasten (1 s, 5 m)</label>
+      <canvas id="drawST" class="diagram"></canvas>
+      <p id="segToast" class="feedback info" hidden></p>
+      <ol id="segList" class="seg-list"></ol>
+      <canvas id="drawVT" class="diagram" style="margin-top:10px"></canvas>
+      <div id="drawFeedback" class="feedback info" hidden></div>
+    </div>
+
+    <div class="card">
+      <h3>2) Von v-t nach s-t: Weg über Flächen</h3>
+      <p class="dim">Die Ortsänderung (der Weg) ist die Fläche unter der v-t-Kurve. Rechne Rechtecke und Dreiecke aus; Flächen unterhalb der Zeitachse zählen negativ.</p>
+      <div class="controls">
+        <button id="btnAreaNew" class="btn primary">Neue Aufgabe</button>
+        <button id="btnAreaCheck" class="btn">Prüfen</button>
+      </div>
+      <p id="areaStory"></p>
+      <canvas id="areaVT" class="diagram"></canvas>
+      <div class="grid2">
+        <label class="field">Fläche 1 in m<input type="text" id="area1" inputmode="decimal" placeholder="z. B. 12"></label>
+        <label class="field">Fläche 2 in m<input type="text" id="area2" inputmode="decimal" placeholder="z. B. 30 oder -12"></label>
+      </div>
+      <label class="field">Summe = Ortsänderung in m<input type="text" id="areaSum" inputmode="decimal"></label>
+      <div id="areaFeedback" class="feedback info" hidden></div>
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       TAB 3: KARTEN (Active Recall, Spaced Repetition, Rechner)
+       ========================================================== -->
+  <section id="tab-karten" role="tabpanel" hidden>
+    <div class="card">
+      <h2>Lernkarten</h2>
+      <p class="dim" id="cardStats"></p>
+      <div class="flipcard" id="cardBox">
+        <div class="front" id="cardFront"></div>
+        <div class="back" id="cardBack" hidden></div>
+      </div>
+      <div class="controls">
+        <button id="btnFlip" class="btn primary">Karte umdrehen</button>
+        <button id="btnKnown" class="btn">Gewusst</button>
+        <button id="btnAgain" class="btn">Nochmal üben</button>
+      </div>
+      <p class="dim">Karten mit „Nochmal üben“ erscheinen erst nach 2 neuen Karten wieder. Richtig gewusste Karten rutschen nach hinten. Ab 2 Treffern in Folge gilt eine Karte als sicher.</p>
+    </div>
+
+    <div class="card">
+      <h2>Die 3 Geschwindigkeiten</h2>
+      <ul class="plain">
+        <li><strong>Abschnittsgeschwindigkeit v:</strong> die Geschwindigkeit in einem Abschnitt, z. B. konstant 5 m/s. Im s-t-Diagramm die Steigung, im v-t-Diagramm direkt ablesbar.</li>
+        <li><strong>Mittlere Geschwindigkeit v̅:</strong> Ortsänderung geteilt durch Gesamtzeit. Pausen zählen zur Gesamtzeit!</li>
+        <li><strong>Momentangeschwindigkeit v(t):</strong> die Geschwindigkeit zu einem bestimmten Zeitpunkt. Im v-t-Diagramm direkt ablesen, im s-t-Diagramm als Steigung an dieser Stelle.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Rechner: 2 Abschnitte</h2>
+      <p class="dim">Eingabe mit Komma erlaubt (z. B. 3,5). Ein Abschnitt mit v = 0 ist eine Pause.</p>
+      <div class="grid2">
+        <label class="field">v Abschnitt 1 in m/s<input type="text" id="calcV1" inputmode="decimal"></label>
+        <label class="field">Dauer 1 in s<input type="text" id="calcT1" inputmode="decimal"></label>
+        <label class="field">v Abschnitt 2 in m/s<input type="text" id="calcV2" inputmode="decimal"></label>
+        <label class="field">Dauer 2 in s<input type="text" id="calcT2" inputmode="decimal"></label>
+      </div>
+      <div class="controls"><button id="btnCalc" class="btn primary">Berechnen</button></div>
+      <div id="calcOut" class="feedback info" hidden></div>
+    </div>
+  </section>
+
+  <!-- ==========================================================
+       TAB 4: DETEKTIV (Fehler-Analyse-Quiz)
+       ========================================================== -->
+  <section id="tab-detektiv" role="tabpanel" hidden>
+    <div class="card">
+      <h2>Detektiv: Finde die Fehler</h2>
+      <p class="dim">Typische Klassenarbeits-Fehler. Jede Antwort wird sofort begründet, am Ende gibt es eine Auswertung mit Übungstipp.</p>
+      <p class="dim" id="dProgress"></p>
+      <div id="dqBox"></div>
+      <div id="dResult"></div>
+      <div class="controls"><button id="btnDRestart" class="btn" hidden>Neu starten</button></div>
+    </div>
+  </section>
+
+  </main>
+</div>
+
+<!-- ==========================================================
+     BONUS: KLASSENARBEIT-SIMULATION (Overlay mit Countdown)
+     ========================================================== -->
+<div id="kaOverlay" class="overlay" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-label="Klassenarbeits-Simulation">
+    <div class="controls" style="justify-content:space-between">
+      <h2 style="margin:0">Klassenarbeits-Simulation</h2>
+      <span class="ka-timer" id="kaTimer">10:00</span>
+    </div>
+    <p class="dim">5 gemischte Aufgaben aus Zeichnen, Karten und Detektiv, 10 Minuten Zeit. Setze bei jeder Aufgabe einen Punkt auf die richtige Antwort.</p>
+    <div id="kaTasks"></div>
+    <div class="controls">
+      <button id="btnKaSubmit" class="btn primary">Abgeben</button>
+      <button id="btnKaClose" class="btn">Schließen</button>
+    </div>
+    <div id="kaResult"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ============================================================
+   1) SPEICHER-LOGIK: Alles Wichtige landet im localStorage.
+   Keys: bewegung.theme, .tab, .solved, .cards, .detektiv, .ka
+   ============================================================ */
+const Store = {
+  key(k){ return 'bewegung.' + k; },
+  get(k, fallback){
+    try{
+      const raw = localStorage.getItem(this.key(k));
+      return raw === null ? fallback : JSON.parse(raw);
+    }catch(e){ return fallback; }
+  },
+  set(k, value){
+    try{ localStorage.setItem(this.key(k), JSON.stringify(value)); }catch(e){}
+  }
+};
+
+/* ============================================================
+   2) HILFSFUNKTIONEN
+   ============================================================ */
+function $(id){ return document.getElementById(id); }
+function fmt(x, dec){
+  dec = (dec === undefined) ? 1 : dec;
+  if(!isFinite(x)) return '-';
+  const f = Math.round(x * Math.pow(10, dec)) / Math.pow(10, dec);
+  return f.toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: dec });
+}
+function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
+function shuffle(a){
+  const x = a.slice();
+  for(let i = x.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = x[i]; x[i] = x[j]; x[j] = tmp;
+  }
+  return x;
+}
+/* Neu zeichnen bei Designwechsel oder Groessenaenderung */
+const Redraw = {
+  fns: [],
+  on(f){ this.fns.push(f); },
+  all(){ this.fns.forEach(f => { try{ f(); }catch(e){} }); }
+};
+
+/* ============================================================
+   3) DESIGN: automatisch Hell/Dunkel plus manueller Umschalter
+   ============================================================ */
+const Theme = {
+  resolved(){
+    const t = document.documentElement.dataset.theme;
+    if(t === 'dark' || t === 'light') return t;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  },
+  init(){
+    const saved = Store.get('theme', null);
+    if(saved === 'dark' || saved === 'light') document.documentElement.dataset.theme = saved;
+    $('btnTheme').addEventListener('click', () => this.toggle());
+    this.reflect();
+  },
+  toggle(){
+    const next = this.resolved() === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    Store.set('theme', next);
+    this.reflect();
+    Redraw.all();
+  },
+  reflect(){ $('btnTheme').textContent = this.resolved() === 'dark' ? 'Hell' : 'Dunkel'; }
+};
+
+/* ============================================================
+   4) TAB-NAVIGATION (zuletzt benutzter Tab wird gespeichert)
+   ============================================================ */
+const TAB_IDS = ['experimente', 'zeichnen', 'karten', 'detektiv'];
+function initTabs(){
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.addEventListener('click', () => selectTab(b.dataset.tab));
+  });
+}
+function selectTab(id, silent){
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.setAttribute('aria-selected', b.dataset.tab === id ? 'true' : 'false');
+  });
+  TAB_IDS.forEach(t => { $('tab-' + t).hidden = (t !== id); });
+  if(!silent) Store.set('tab', id);
+  Redraw.all();
+}
+
+/* ============================================================
+   5) DIAGRAMM-RENDERER (Canvas 2D)
+   Zeichnet beschriftete Achsen mit Einheiten, Rasterlinien und
+   Polylinien-Kurven. Kurven sind echte Polylinien, dadurch sind
+   Knicke im v-t-Diagramm an Geschwindigkeitswechseln SAUBER
+   (keine weichen Boegen, keine Auslaeufer).
+   ============================================================ */
+const DPAD = { l: 48, r: 14, t: 22, b: 38 };
+function cssVar(name){
+  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return v || '#888888';
+}
+function fmtTick(t){ return String(Math.round(t * 100) / 100).replace('.', ','); }
+function stepFor(range, target){
+  const raw = range / target;
+  const steps = [0.5, 1, 2, 2.5, 5, 10, 15, 20, 25, 30, 40, 50, 60, 100, 200];
+  for(let i = 0; i < steps.length; i++){ if(raw <= steps[i]) return steps[i]; }
+  return Math.ceil(raw / 200) * 200;
+}
+function ticks(from, to, step){
+  const a = [];
+  for(let k = Math.ceil(from / step); k * step <= to + 1e-9; k++){
+    a.push(Math.round(k * step * 100) / 100);
+  }
+  return a;
+}
+function drawDiagram(canvas, cfg){
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  if(rect.width < 20 || rect.height < 20) return;
+  canvas.width = Math.round(rect.width * dpr);
+  canvas.height = Math.round(rect.height * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, rect.width, rect.height);
+
+  const pw = rect.width - DPAD.l - DPAD.r;
+  const ph = rect.height - DPAD.t - DPAD.b;
+  const x0 = cfg.xMin, x1 = cfg.xMax, y0 = cfg.yMin, y1 = cfg.yMax;
+  const X = v => DPAD.l + (v - x0) / (x1 - x0) * pw;
+  const Y = v => DPAD.t + (1 - (v - y0) / (y1 - y0)) * ph;
+  const cGrid = cssVar('--grid'), cAxis = cssVar('--axis'), cText = cssVar('--text-dim');
+
+  ctx.font = '11px system-ui, sans-serif';
+  ctx.lineWidth = 1;
+
+  /* Raster vertikal + x-Beschriftung */
+  (cfg.xTicks || []).forEach((t, i) => {
+    ctx.strokeStyle = (t === 0) ? cAxis : cGrid;
+    ctx.beginPath(); ctx.moveTo(X(t), DPAD.t); ctx.lineTo(X(t), DPAD.t + ph); ctx.stroke();
+    if(i % (cfg.xLabelEvery || 1) === 0){
+      ctx.fillStyle = cText; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText(fmtTick(t), X(t), DPAD.t + ph + 6);
+    }
+  });
+  /* Raster horizontal + y-Beschriftung (auch im negativen Bereich!) */
+  (cfg.yTicks || []).forEach((t, i) => {
+    ctx.strokeStyle = (t === 0) ? cAxis : cGrid;
+    ctx.beginPath(); ctx.moveTo(DPAD.l, Y(t)); ctx.lineTo(DPAD.l + pw, Y(t)); ctx.stroke();
+    if(i % (cfg.yLabelEvery || 1) === 0){
+      ctx.fillStyle = cText; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText(fmtTick(t), DPAD.l - 5, Y(t));
+    }
+  });
+  /* Flaechen (z. B. Loesungs-Darstellung bei Flchen-Aufgaben) */
+  (cfg.fills || []).forEach(f => {
+    ctx.globalAlpha = 0.18;
+    ctx.fillStyle = f.color || cssVar('--curve1');
+    ctx.beginPath();
+    f.pts.forEach((p, i) => { if(i) ctx.lineTo(X(p[0]), Y(p[1])); else ctx.moveTo(X(p[0]), Y(p[1])); });
+    ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 1;
+  });
+  /* Achsen (x-Achse bei y = 0, y-Achse bei x = 0) */
+  ctx.strokeStyle = cAxis; ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(Math.min(Math.max(X(0), DPAD.l), DPAD.l + pw), DPAD.t);
+  ctx.lineTo(Math.min(Math.max(X(0), DPAD.l), DPAD.l + pw), DPAD.t + ph);
+  ctx.moveTo(DPAD.l, Math.min(Math.max(Y(0), DPAD.t), DPAD.t + ph));
+  ctx.lineTo(DPAD.l + pw, Math.min(Math.max(Y(0), DPAD.t), DPAD.t + ph));
+  ctx.stroke();
+  /* Achsenbeschriftung mit Einheiten */
+  ctx.fillStyle = cText;
+  ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+  ctx.fillText(cfg.xLabel, DPAD.l + pw, rect.height - 4);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillText(cfg.yLabel, 4, 4);
+  /* Kurven als Polylinien (saubere Knicke) */
+  (cfg.series || []).forEach(s => {
+    if(!s.pts.length) return;
+    ctx.strokeStyle = s.color || cssVar('--curve1');
+    ctx.lineWidth = s.width || 2.5;
+    ctx.globalAlpha = (s.alpha === undefined) ? 1 : s.alpha;
+    ctx.beginPath();
+    s.pts.forEach((p, i) => { if(i) ctx.lineTo(X(p[0]), Y(p[1])); else ctx.moveTo(X(p[0]), Y(p[1])); });
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  });
+  /* Messpunkte (optional mit Nummer) */
+  (cfg.points || []).forEach(p => {
+    ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = p.color || cssVar('--curve2'); ctx.fill();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = cssVar('--surface'); ctx.stroke();
+    if(p.label){
+      ctx.fillStyle = cssVar('--text'); ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.fillText(p.label, X(p[0]), Y(p[1]) - 8);
+    }
+  });
+}
+
+/* ============================================================
+   6) SZENARIEN-DATENMODELL (Tab 1: Experimente)
+   keys: Stuetzstellen [Zeit in s, Geschwindigkeit in m/s].
+   Zwischen zwei Stuetzstellen ist v linear -> im v-t-Diagramm
+   gerade Abschnitte mit sauberem Knick, s(t) wird sehr fein
+   numerisch integriert (Trapezverfahren).
+   ============================================================ */
+const DT = 0.05;
+function vAt(keys, t){
+  for(let j = 0; j < keys.length - 1; j++){
+    if(t <= keys[j + 1][0] + 1e-9){
+      const a = keys[j], b = keys[j + 1];
+      const f = (b[0] === a[0]) ? 1 : (t - a[0]) / (b[0] - a[0]);
+      return a[1] + (b[1] - a[1]) * Math.min(1, Math.max(0, f));
+    }
+  }
+  return keys[keys.length - 1][1];
+}
+function buildScenario(def){
+  const keys = def.keys;
+  const tMax = keys[keys.length - 1][0];
+  const n = Math.round(tMax / DT);
+  const vs = new Array(n + 1), ss = new Array(n + 1);
+  vs[0] = keys[0][1]; ss[0] = 0;
+  for(let i = 1; i <= n; i++){
+    const t = i * DT;
+    vs[i] = vAt(keys, t);
+    ss[i] = ss[i - 1] + (vs[i - 1] + vs[i]) / 2 * DT;
+  }
+  const sHi = Math.max.apply(null, ss), sLo = Math.min.apply(null, ss);
+  const vHi = Math.max.apply(null, vs), vLo = Math.min.apply(null, vs);
+  const sAxisMax = Math.ceil(sHi * 1.06 / 10) * 10;
+  const sAxisMin = Math.floor(sLo);
+  const vAxisMax = Math.max(10, Math.ceil(vHi * 1.15 / 5) * 5);
+  const vAxisMin = Math.min(-5, Math.floor(vLo * 1.15));
+  return Object.assign({}, def, {
+    keys: keys, tMax: tMax, n: n, vs: vs, ss: ss,
+    sAxisMin: sAxisMin, sAxisMax: sAxisMax,
+    vAxisMin: vAxisMin, vAxisMax: vAxisMax,
+    xTicks: ticks(0, tMax, stepFor(tMax, 7)),
+    sTicks: ticks(sAxisMin, sAxisMax, stepFor(sAxisMax - sAxisMin, 5)),
+    vTicks: ticks(vAxisMin, vAxisMax, 5)
+  });
+}
+
+const SCENARIOS = [
+  {
+    id: 'ampel',
+    title: 'Stadtverkehr und Ampel',
+    desc: 'Ein Auto faehrt in der Stadt los, bleibt an einer roten Ampel stehen und faehrt danach weiter.',
+    keys: [[0,0],[4,12],[12,12],[15,0],[24,0],[28,12],[38,12]],
+    marks: [{ t0: 15, t1: 24, label: 'AMPEL: ROT' }],
+    scaleLabels: [{ s: 0, label: 'START' }, { s: 138, label: 'AMPEL' }, { s: 282, label: 'ZIEL' }],
+    feyn: [
+      'Die Fläche unter der v-t-Kurve ist die Ortsänderung. Steht das Auto an der roten Ampel, ist die Kurve auf null und die Fläche wächst nicht.',
+      'Im s-t-Diagramm siehst du Stillstand als waagerechtes Kurvenstück. Je steiler die Kurve, desto schneller fährt das Auto.',
+      'v(t) sagt dir, wie schnell das Auto gerade ist, s(t) zeigt, wie weit es schon ist. An der Ampel gilt beides: v = 0 und s bleibt gleich.'
+    ],
+    predictions: [
+      {
+        q: 'Das Auto fährt los und bleibt an einer roten Ampel stehen. Wie sieht die v-t-Kurve der ganzen Fahrt aus?',
+        opts: ['v steigt, fällt auf null (Ampel) und steigt danach wieder', 'v bleibt die ganze Zeit konstant', 'v sinkt auf null und wird danach negativ (Rückwärtsfahrt)'],
+        correct: 0,
+        expl: 'Beim Anfahren steigt v. An der Ampel ist v = 0 (waagerechtes Stück auf der Zeitachse). Danach steigt v wieder.'
+      },
+      {
+        q: 'Welche Höchstgeschwindigkeit erreicht das Auto?',
+        opts: ['12 km/h', '43 km/h', '62 km/h', '90 km/h'],
+        correct: 1,
+        measure: function(){ return fmt(12 * 3.6, 1) + ' km/h'; },
+        expl: 'Die höchste Kurve im v-t-Diagramm liegt bei 12 m/s. Umrechnung: 12 mal 3,6 = 43,2 km/h.'
+      },
+      {
+        q: 'Welche mittlere Geschwindigkeit hat das Auto über die ganze Fahrt (inklusive Wartezeit an der Ampel)?',
+        opts: ['15 km/h', '27 km/h', '43 km/h'],
+        correct: 1,
+        measure: function(){ return fmt(282 / 38 * 3.6, 0) + ' km/h'; },
+        expl: 'Ortsänderung: 282 m. Gesamtzeit: 38 s (die Wartezeit zählt mit!). v̅ = 282 m : 38 s = 7,4 m/s = 27 km/h.'
+      },
+      {
+        q: 'Wie sieht die s-t-Kurve aus, während das Auto an der Ampel wartet?',
+        opts: ['Sie steigt gleichmäßig weiter', 'Sie ist waagerecht', 'Sie fällt ab'],
+        correct: 1,
+        expl: 'Stillstand heißt: Der Ort ändert sich nicht. Im s-t-Diagramm ist das ein waagerechtes Kurvenstück.'
+      }
+    ]
+  },
+  {
+    id: 'sprint',
+    title: '100-m-Sprint',
+    desc: 'Ein Läufer beschleunigt gleichmäßig auf sein konstantes Top-Tempo, läuft durchs Ziel und bremst danach bis zum Stillstand.',
+    keys: [[0,0],[3,10],[11.5,10],[14,0]],
+    marks: [{ t0: 11.5, t1: 14, label: 'ZIEL' }],
+    scaleLabels: [{ s: 0, label: 'START' }, { s: 100, label: 'ZIEL' }],
+    feyn: [
+      'Am Start beschleunigt der Läufer: Die v-t-Kurve steigt. Danach hält er sein Top-Tempo: Die Kurve ist waagerecht.',
+      'Die Steigung der s-t-Kurve ist die Geschwindigkeit. Am Anfang wird die Kurve immer steiler, später bleibt sie gleich steil.',
+      'Nach der Ziellinie wird die v-t-Kurve wieder flacher bis auf null. Der Läufer bremst ab.'
+    ],
+    predictions: [
+      {
+        q: 'Wie verläuft die Geschwindigkeit v(t) beim 100-m-Sprint?',
+        opts: ['v steigt zuerst, bleibt dann konstant und fällt am Ende auf null', 'v steigt die ganze Zeit weiter', 'v bleibt von Anfang an konstant'],
+        correct: 0,
+        expl: 'Zuerst Beschleunigung (Kurve steigt), dann konstantes Top-Tempo (waagerecht), nach dem Ziel Abbremsen bis v = 0.'
+      },
+      {
+        q: 'Welches Top-Tempo erreicht der Läufer?',
+        opts: ['20 km/h', '36 km/h', '45 km/h', '90 km/h'],
+        correct: 1,
+        measure: function(){ return fmt(10 * 3.6, 0) + ' km/h'; },
+        expl: 'Das Top-Tempo im v-t-Diagramm ist 10 m/s. Umrechnung: 10 mal 3,6 = 36 km/h.'
+      },
+      {
+        q: 'Welche mittlere Geschwindigkeit hat der Läufer über die ersten 100 m?',
+        opts: ['18 km/h', '31 km/h', '45 km/h'],
+        correct: 1,
+        measure: function(){ return fmt(100 / 11.5 * 3.6, 0) + ' km/h'; },
+        expl: '100 m in 11,5 s: v̅ = 100 m : 11,5 s = 8,7 m/s = 31 km/h. Wichtig: Anlauf und Bremsphase zählen mit.'
+      },
+      {
+        q: 'Wie sieht die s-t-Kurve aus?',
+        opts: ['Sie wird zuerst immer steiler und ist dann eine gleichmäßig steigende gerade Linie', 'Sie ist die ganze Zeit eine gerade Linie', 'Sie fällt am Ende ab'],
+        correct: 0,
+        expl: 'Am Anfang wächst die Steigung (Beschleunigung), später bleibt die Steigung gleich (konstantes Tempo). Fallen tut die Kurve nie: Der Läufer läuft immer nach vorn.'
+      }
+    ]
+  },
+  {
+    id: 'hin',
+    title: 'Hin und Zurück',
+    desc: 'Ein Fahrzeug faehrt vorwaerts, haelt kurz am Wendepunkt an und faehrt danach rueckwaerts zum Start zurueck.',
+    keys: [[0,0],[2,6],[8,6],[9,0],[11,0],[13,-4],[21,-4],[22,0]],
+    marks: [{ t0: 9, t1: 11, label: 'WENDEPUNKT' }],
+    scaleLabels: [{ s: 0, label: 'START' }, { s: 45, label: 'WENDEPUNKT' }],
+    feyn: [
+      'Der Höhenpunkt im s-t-Diagramm ist der Wendepunkt. An diesem Punkt ist v = 0, deshalb schneidet die Kurve im v-t-Diagramm die Zeitachse.',
+      'Auf dem Rückweg ist die Geschwindigkeit negativ: Die v-t-Kurve liegt unter der Zeitachse. Im s-t-Diagramm sieht man das als fallende Kurve.',
+      'Der Höhenpunkt im s-t-Diagramm ist der Wendepunkt. An diesem Punkt ist v = 0, deshalb schneidet die Kurve im v-t-Diagramm die Zeitachse.'
+    ],
+    predictions: [
+      {
+        q: 'Das Fahrzeug kehrt um und fährt zurück. Wie sieht das im v-t-Diagramm aus?',
+        opts: ['Die Kurve schneidet die Zeitachse, danach liegt sie darunter (v negativ)', 'Die Kurve bleibt die ganze Zeit oberhalb der Zeitachse', 'Die Kurve macht einen Sprung'],
+        correct: 0,
+        expl: 'Rückwärtsfahren heißt negative Geschwindigkeit. Beim Umkehren ist v = 0, deshalb schneidet die Kurve die Zeitachse.'
+      },
+      {
+        q: 'Wie schnell fährt das Fahrzeug rückwärts?',
+        opts: ['2 m/s', '4 m/s', '6 m/s'],
+        correct: 1,
+        measure: function(){ return fmt(4, 1) + ' m/s'; },
+        expl: 'Unterhalb der Zeitachse liest man den Betrag ab: 4 m/s, aber mit negativem Vorzeichen (v = -4 m/s).'
+      },
+      {
+        q: 'Wo liegt der höchste Punkt der s-t-Kurve?',
+        opts: ['Beim Start', 'Am Ende der Fahrt', 'Beim Wendepunkt'],
+        correct: 2,
+        expl: 'Vor dem Wendepunkt steigt s (Hinfahrt), danach fällt s (Rückfahrt). Der Höhenpunkt ist der Wendepunkt.'
+      },
+      {
+        q: 'Welche mittlere Geschwindigkeit hat das Fahrzeug über die ganze Fahrt (von Start bis Ende)?',
+        opts: ['0,3 m/s', '3 m/s', '5 m/s'],
+        correct: 0,
+        measure: function(){ return fmt(7 / 22, 1) + ' m/s'; },
+        expl: 'Ortsänderung: vom Startort 0 m bis zum Endort 7 m, also 7 m. Gesamtzeit: 22 s. v̅ = 7 m : 22 s = 0,3 m/s. Der Umweg nach vorn und zurück zählt bei der Ortsänderung nicht.'
+      }
+    ]
+  }
+];
+
+/* ============================================================
+   7) ANIMATIONS-ENGINE (Tab 1)
+   Synchrone Live-Animation: Messpunkt auf der Meterskala, live
+   Zahlenwerte fuer s(t), v(t), v̅ und Echtzeit-Zeichnung von
+   s-t- und v-t-Diagramm. Abspielen/Pause, Zeitregler (spulen
+   in beide Richtungen), 1-s-Schritte, Schritt-fuer-Schritt-Modus.
+   ============================================================ */
+const Exp = {
+  sc: null, t: 0, playing: false, raf: 0, last: 0,
+  answers: [],
+  loop(ts){
+    if(!this.playing) return;
+    if(!this.last) this.last = ts;
+    const dt = (ts - this.last) / 1000;
+    this.last = ts;
+    this.t = Math.min(this.sc.tMax, this.t + dt);
+    this.update();
+    if(this.t >= this.sc.tMax){
+      this.finish();
+    } else {
+      this.raf = requestAnimationFrame(this.loop);
+    }
+  },
+  open(id){
+    this.sc = buildScenario(SCENARIOS.find(s => s.id === id));
+    $('expList').hidden = true;
+    $('expDetail').hidden = false;
+    $('scenTitle').textContent = this.sc.title;
+    $('scenDesc').textContent = this.sc.desc;
+    const r = $('timeRange');
+    r.min = 0; r.max = this.sc.tMax; r.step = 0.1; r.value = 0;
+    const sTop = Math.max.apply(null, this.sc.ss);
+    $('scaleTicks').innerHTML = '<span>0 m</span><span>' + fmt(sTop / 2, 0) + ' m</span><span>' + fmt(sTop, 0) + ' m</span>';
+    $('scaleLabels').innerHTML = this.sc.scaleLabels.map(L =>
+      '<div class="scale-label" style="left:' + Math.min(88, Math.max(12, L.s / sTop * 100)) + '%">' + L.label + '</div>'
+    ).join('');
+    this.renderPredictions();
+    $('btnStart').hidden = false;
+    this.reset();
+  },
+  reset(){
+    this.playing = false;
+    cancelAnimationFrame(this.raf);
+    this.t = 0; this.last = 0;
+    $('resultCard').hidden = true;
+    $('btnPlay').textContent = 'Abspielen';
+    this.update();
+  },
+  start(){
+    this.t = 0; this.last = 0; this.playing = true;
+    $('btnPlay').textContent = 'Pause';
+    this.raf = requestAnimationFrame(this.loop);
+  },
+  togglePlay(){
+    if(!this.playing && this.t >= this.sc.tMax) this.t = 0;
+    this.playing = !this.playing;
+    this.last = 0;
+    $('btnPlay').textContent = this.playing ? 'Pause' : 'Abspielen';
+    cancelAnimationFrame(this.raf);
+    if(this.playing) this.raf = requestAnimationFrame(this.loop);
+  },
+  seek(t){
+    this.t = Math.min(this.sc.tMax, Math.max(0, t));
+    this.update();
+  },
+  update(){
+    const sc = this.sc;
+    if(!sc) return;
+    const i = Math.min(sc.n, Math.round(this.t / DT));
+    const s = sc.ss[i], v = sc.vs[i];
+    const vbar = this.t > 0.05 ? s / this.t : 0;
+    $('valS').textContent = fmt(s, 1) + ' m';
+    $('valV').textContent = fmt(v, 1) + ' m/s';
+    $('valVbar').textContent = fmt(vbar, 1) + ' m/s';
+    $('valT').textContent = fmt(this.t, 1) + ' s';
+    $('timeRange').value = this.t;
+    const sTop = Math.max.apply(null, sc.ss);
+    $('scaleMarker').style.left = (s / sTop * 100) + '%';
+    const mark = sc.marks.find(m => this.t >= m.t0 && this.t <= m.t1);
+    $('liveMark').textContent = mark ? mark.label : '';
+    this.drawCanvases(i);
+  },
+  drawCanvases(i){
+    const sc = this.sc;
+    const toPts = (arr, n) => {
+      const a = [];
+      for(let k = 0; k <= n; k++) a.push([k * DT, arr[k]]);
+      return a;
+    };
+    const n = Math.min(i, sc.n);
+    /* s-t-Diagramm: schon durchlaufener Teil kräftig, Rest blass */
+    drawDiagram($('stCanvas'), {
+      xMin: 0, xMax: sc.tMax, yMin: sc.sAxisMin, yMax: sc.sAxisMax,
+      xTicks: sc.xTicks, yTicks: sc.sTicks,
+      xLabel: 't in s', yLabel: 's in m',
+      series: [
+        { pts: toPts(sc.ss, sc.n), alpha: 0.22 },
+        { pts: toPts(sc.ss, n) }
+      ],
+      points: [[this.t, sc.ss[i]]]
+    });
+    /* v-t-Diagramm: negativer Bereich ist beschriftet (siehe vTicks) */
+    drawDiagram($('vtCanvas'), {
+      xMin: 0, xMax: sc.tMax, yMin: sc.vAxisMin, yMax: sc.vAxisMax,
+      xTicks: sc.xTicks, yTicks: sc.vTicks,
+      xLabel: 't in s', yLabel: 'v in m/s',
+      series: [
+        { pts: toPts(sc.vs, sc.n), alpha: 0.22, color: cssVar('--curve2') },
+        { pts: toPts(sc.vs, n), color: cssVar('--curve2') }
+      ],
+      points: [[this.t, sc.vs[i]]]
+    });
+  },
+  finish(){
+    this.playing = false;
+    cancelAnimationFrame(this.raf);
+    $('btnPlay').textContent = 'Abspielen';
+    this.renderResult();
+    $('resultCard').hidden = false;
+    this.showFeyn();
+  },
+  /* --- Vorhersage-Check --- */
+  renderPredictions(){
+    const box = $('predBox');
+    box.innerHTML = '';
+    this.answers = new Array(this.sc.predictions.length).fill(null);
+    this.sc.predictions.forEach((p, qi) => {
+      const q = document.createElement('div');
+      const head = document.createElement('p');
+      head.innerHTML = '<strong>Frage ' + (qi + 1) + ':</strong> ' + p.q;
+      q.appendChild(head);
+      p.opts.forEach((opt, oi) => {
+        const b = document.createElement('button');
+        b.className = 'qopt';
+        b.textContent = opt;
+        b.addEventListener('click', () => {
+          this.answers[qi] = oi;
+          q.querySelectorAll('.qopt').forEach(x => x.classList.remove('selected'));
+          b.classList.add('selected');
+          this.checkAllAnswered();
+        });
+        q.appendChild(b);
+      });
+      box.appendChild(q);
+    });
+    this.checkAllAnswered();
+  },
+  checkAllAnswered(){
+    const done = this.answers.filter(a => a !== null).length;
+    const total = this.sc.predictions.length;
+    if(done === total){
+      $('predHint').textContent = 'Alle Vorhersagen abgegeben. Jetzt die Messfahrt starten und vergleichen!';
+      $('btnStart').disabled = false;
+    } else {
+      $('predHint').textContent = 'Beantworte zuerst alle Fragen: ' + done + ' von ' + total + ' beantwortet.';
+      $('btnStart').disabled = true;
+    }
+  },
+  /* --- Vergleich vorhergesagt vs. gemessen nach der Fahrt --- */
+  renderResult(){
+    const box = $('predResult');
+    let html = '';
+    this.sc.predictions.forEach((p, qi) => {
+      const your = p.opts[this.answers[qi]];
+      const ok = this.answers[qi] === p.correct;
+      html += '<p><strong>Frage ' + (qi + 1) + ': ' + (ok ? 'Richtig.' : 'Leider falsch.') + '</strong><br>';
+      html += 'Deine Antwort: ' + your + '<br>Richtige Antwort: ' + p.opts[p.correct] + '</p>';
+      if(p.measure){
+        html += '<p class="dim">Du hattest ' + your + ' vorhergesagt, gemessen wurden ' + p.measure() + '.</p>';
+      }
+      html += '<p class="dim">' + p.expl + '</p>';
+    });
+    box.innerHTML = html;
+  },
+  showFeyn(){
+    $('feynText').textContent = pick(this.sc.feyn);
+  }
+};
+Exp.loop = Exp.loop.bind(Exp);
+
+/* ============================================================
+   8) PRUEFUNGS-LOGIK: Zahlreiche Pruefrueckmeldungen nennen
+   IMMER konkrete Zahlen und Toleranzen, niemals nur "falsch".
+   ============================================================ */
+function buildOptions(correct, distractors, unit){
+  const vals = [];
+  const seen = {};
+  const push = v => {
+    const k = Math.round(v * 100) / 100;
+    if(!seen[k]){ seen[k] = true; vals.push(k); }
+  };
+  push(correct);
+  distractors.forEach(push);
+  [2, 0.5, 1.5, 0.75].forEach(f => { if(vals.length < 3) push(correct * f); });
+  const three = vals.slice(0, 3);
+  const order = shuffle([0, 1, 2]);
+  return {
+    opts: order.map(i => fmt(three[i], 2) + ' ' + unit),
+    correct: order.indexOf(0)
+  };
+}
+
+/* ===== 8a) Zufalls-Aufgaben fuer Zeichnen und Klassenarbeit ===== */
+function genDrawTask(){
+  for(let tries = 0; tries < 300; tries++){
+    const v1 = pick([4, 5, 6]), t1 = pick([3, 4]);
+    const s1 = v1 * t1;
+    const mode = pick(['back', 'speedup', 'pause']);
+    if(mode === 'back'){
+      const tp = pick([2, 3]), v2 = pick([3, 4, 5]), t2 = pick([2, 3]);
+      if(s1 - v2 * t2 < 0) continue;
+      return {
+        story: 'Fahre ' + t1 + ' s lang mit ' + v1 + ' m/s, pausiere ' + tp + ' s und fahre danach ' + t2 + ' s lang mit ' + v2 + ' m/s rückwärts.',
+        target: [{ t: 0, s: 0 }, { t: t1, s: s1 }, { t: t1 + tp, s: s1 }, { t: t1 + tp + t2, s: s1 - v2 * t2 }]
+      };
+    }
+    if(mode === 'speedup'){
+      const v2 = pick([6, 8, 10]), t2 = pick([3, 4, 5]);
+      if(s1 + v2 * t2 > 100) continue;
+      return {
+        story: 'Fahre ' + t1 + ' s lang mit ' + v1 + ' m/s und danach ' + t2 + ' s lang mit ' + v2 + ' m/s weiter.',
+        target: [{ t: 0, s: 0 }, { t: t1, s: s1 }, { t: t1 + t2, s: s1 + v2 * t2 }]
+      };
+    }
+    const tp = pick([2, 3]), t2 = pick([2, 3, 4]), v2 = Math.min(v1, pick([2, 3, 4]));
+    if(s1 + v2 * t2 > 100) continue;
+    return {
+      story: 'Fahre ' + t1 + ' s lang mit ' + v1 + ' m/s, pausiere ' + tp + ' s und fahre danach ' + t2 + ' s lang mit ' + v2 + ' m/s weiter.',
+      target: [{ t: 0, s: 0 }, { t: t1, s: s1 }, { t: t1 + tp, s: s1 }, { t: t1 + tp + t2, s: s1 + v2 * t2 }]
+    };
+  }
+  return {
+    story: 'Fahre 3 s lang mit 5 m/s und danach 4 s lang mit 8 m/s weiter.',
+    target: [{ t: 0, s: 0 }, { t: 3, s: 15 }, { t: 7, s: 47 }]
+  };
+}
+function genSlope(){
+  const pair = pick([[4,60],[5,30],[2,30],[4,20],[5,60],[2,40],[8,40],[10,50]]);
+  const v = pair[1] / pair[0];
+  const o = buildOptions(v, [v * 2, v / 2, pair[1]], 'm/s');
+  o.q = 'Ein Objekt legt ' + pair[1] + ' m in ' + pair[0] + ' s zurück. Wie groß ist seine Geschwindigkeit (Steigung im s-t-Diagramm)?';
+  return o;
+}
+function genArea(){
+  const v1 = pick([4,5,6]), t1 = pick([3,4]), v2 = pick([2,3,4]), t2 = pick([3,5]);
+  const weg = v1 * t1 + v2 * t2;
+  const o = buildOptions(weg, [v1 * t1, weg / 2, (v1 + v2) * Math.max(t1, t2)], 'm');
+  o.q = 'Ein Körper fährt ' + t1 + ' s mit ' + v1 + ' m/s und danach ' + t2 + ' s mit ' + v2 + ' m/s. Wie groß ist die Ortsänderung (Flächen unter der v-t-Kurve)?';
+  return o;
+}
+function genUmrechnung(){
+  const v = pick([5,8,10,15,20]);
+  const o = buildOptions(v * 3.6, [v / 3.6, v * 0.36, v * 3.6 * 2], 'km/h');
+  o.q = 'Wie viel km/h sind ' + v + ' m/s? (Merke: m/s mal 3,6 = km/h)';
+  return o;
+}
+function genVbar(){
+  const v1 = pick([4,6,8]), t1 = pick([4,6]), tp = pick([2,3]), v2 = pick([2,4]), t2 = pick([2,3,4]);
+  const weg = v1 * t1 + v2 * t2, tg = t1 + tp + t2;
+  const vbar = weg / tg;
+  const o = buildOptions(vbar, [(v1 + v2) / 2, v1, weg / (t1 + t2)], 'm/s');
+  o.q = 'Fahre ' + t1 + ' s mit ' + v1 + ' m/s, pausiere ' + tp + ' s und fahre ' + t2 + ' s mit ' + v2 + ' m/s. Wie groß ist die mittlere Geschwindigkeit v̅ (Pausen zählen mit)?';
+  return o;
+}
+
+/* ===== 8b) ZEICHNEN, Teil 1: s-t antippen, v-t Stufendiagramm =====
+   Jeder Antipp setzt einen Punkt; fuer jeden neuen Abschnitt wird
+   der Rechenweg kurz eingeblendet: "Δs = 60 m, Δt = 4 s → v = 15 m/s".
+   Das Stufendiagramm entsteht als Polylinie mit senkrechten
+   Verbindern -> saubere Knicke. */
+const Draw = {
+  pts: [{ t: 0, s: 0 }],
+  task: null,
+  taskDone: false,
+  toastTimer: 0,
+  segments(){
+    const out = [];
+    for(let i = 1; i < this.pts.length; i++){
+      const a = this.pts[i - 1], b = this.pts[i];
+      const dt = b.t - a.t, ds = b.s - a.s;
+      out.push({ t0: a.t, t1: b.t, dt: dt, ds: ds, v: dt > 0 ? ds / dt : 0 });
+    }
+    return out;
+  },
+  onTap(e){
+    const canvas = $('drawST');
+    const rect = canvas.getBoundingClientRect();
+    const pw = rect.width - DPAD.l - DPAD.r;
+    const ph = rect.height - DPAD.t - DPAD.b;
+    let t = (e.clientX - rect.left - DPAD.l) / pw * 20;
+    let s = (rect.height - DPAD.b - e.clientY) / ph * 100;
+    if($('chkSnap').checked){
+      t = Math.round(t);
+      s = Math.round(s / 5) * 5;
+    } else {
+      t = Math.round(t * 10) / 10;
+      s = Math.round(s);
+    }
+    t = Math.min(20, Math.max(0, t));
+    s = Math.min(100, Math.max(0, s));
+    const last = this.pts[this.pts.length - 1];
+    if(t <= last.t + 1e-9){
+      this.msg('err', 'Der neue Punkt muss eine größere Zeit haben als Punkt ' + this.pts.length + ' (dort ist t = ' + fmt(last.t, 1) + ' s). Tippe weiter rechts.');
+      return;
+    }
+    if(this.task && !this.taskDone && this.pts.length >= this.task.target.length){
+      this.msg('err', 'Die Aufgabe braucht nur ' + this.task.target.length + ' Punkte. Drücke Prüfen oder lösche den letzten Punkt.');
+      return;
+    }
+    this.pts.push({ t: t, s: s });
+    const dt = t - last.t, ds = s - last.s;
+    this.toast('Δs = ' + fmt(ds, 0) + ' m, Δt = ' + fmt(dt, 0) + ' s → v = ' + fmt(ds / dt, 2) + ' m/s');
+    this.redraw();
+    this.liveCheck();
+  },
+  undo(){
+    if(this.pts.length > 1){
+      this.pts.pop();
+      this.redraw();
+      this.liveCheck();
+    }
+  },
+  clearAll(){
+    this.pts = [{ t: 0, s: 0 }];
+    this.redraw();
+    this.liveCheck();
+  },
+  toast(msg){
+    const t = $('segToast');
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => { t.hidden = true; }, 4000);
+  },
+  msg(kind, text){
+    const fb = $('drawFeedback');
+    fb.hidden = false;
+    fb.className = 'feedback ' + kind;
+    fb.textContent = text;
+  },
+  startTask(){
+    this.task = genDrawTask();
+    this.taskDone = false;
+    this.pts = [{ t: 0, s: 0 }];
+    $('btnCheckTask').hidden = false;
+    this.msg('info', 'Aufgabe: ' + this.task.story + ' Der Startpunkt (0 s; 0 m) ist schon gesetzt. Tippe die weiteren Punkte in zeitlicher Reihenfolge. Toleranz beim Prüfen: 1 s und 5 m. Mit der Snap-Hilfe rasten Punkte am Raster ein.');
+    this.redraw();
+  },
+  liveCheck(){
+    if(!this.task || this.taskDone) return;
+    const i = this.pts.length - 1;
+    const t = this.task.target[i];
+    if(!t){
+      this.msg('err', 'Die Aufgabe braucht nur ' + this.task.target.length + ' Punkte. Lösche den letzten Punkt.');
+      return;
+    }
+    const dt = Math.abs(this.pts[i].t - t.t);
+    const ds = Math.abs(this.pts[i].s - t.s);
+    if(dt <= 1 && ds <= 5){
+      const rest = Math.max(0, this.task.target.length - this.pts.length);
+      this.msg('ok', 'Punkt ' + (i + 1) + ' passt vorerst (Abstand ' + fmt(dt, 1) + ' s und ' + fmt(ds, 0) + ' m; Toleranz 1 s und 5 m). Noch ' + rest + ' Punkt(e) setzen, dann auf Prüfen drücken.');
+    } else {
+      this.msg('err', 'Fast! Punkt ' + (i + 1) + ' liegt ' + fmt(dt, 1) + ' s und ' + fmt(ds, 0) + ' m daneben. Erwartet: t = ' + fmt(t.t, 0) + ' s, s = ' + fmt(t.s, 0) + ' m. Toleranz: 1 s und 5 m. Nutze die Snap-Hilfe oder lösche den Punkt.');
+    }
+  },
+  checkTask(){
+    if(!this.task) return;
+    if(this.pts.length < this.task.target.length){
+      this.msg('err', 'Es fehlen noch Punkte: ' + this.pts.length + ' von ' + this.task.target.length + ' gesetzt. Tipp die fehlenden Punkte in der richtigen Reihenfolge an.');
+      return;
+    }
+    const rows = [];
+    let all = true;
+    for(let i = 1; i < this.task.target.length; i++){
+      const u = this.pts[i], t = this.task.target[i];
+      const dt = Math.abs(u.t - t.t), ds = Math.abs(u.s - t.s);
+      if(dt <= 1 && ds <= 5){
+        rows.push('<p>Punkt ' + (i + 1) + ': passt (Abstand ' + fmt(dt, 1) + ' s und ' + fmt(ds, 0) + ' m; Toleranz 1 s und 5 m).</p>');
+      } else {
+        all = false;
+        const what = [];
+        if(dt > 1) what.push(fmt(dt, 1) + ' s');
+        if(ds > 5) what.push(fmt(ds, 0) + ' m');
+        rows.push('<p>Fast! Punkt ' + (i + 1) + ' liegt ' + what.join(' und ') + ' daneben. Erwartet: t = ' + fmt(t.t, 0) + ' s, s = ' + fmt(t.s, 0) + ' m. Toleranz: 1 s und 5 m.</p>');
+      }
+    }
+    if(all){
+      const n = Store.get('solved', 0) + 1;
+      Store.set('solved', n);
+      $('solvedCount').textContent = n;
+      this.taskDone = true;
+      rows.unshift('<p><strong>Richtig! Alle Punkte stimmen (Toleranz 1 s und 5 m). Gelöste Aufgaben: ' + n + '.</strong></p>');
+    }
+    const fb = $('drawFeedback');
+    fb.hidden = false;
+    fb.className = 'feedback ' + (all ? 'ok' : 'err');
+    fb.innerHTML = rows.join('');
+  },
+  redraw(){
+    /* s-t-Eingabediagramm */
+    const series = [];
+    if(this.pts.length > 1) series.push({ pts: this.pts.map(p => [p.t, p.s]) });
+    drawDiagram($('drawST'), {
+      xMin: 0, xMax: 20, yMin: 0, yMax: 100,
+      xTicks: ticks(0, 20, 1), xLabelEvery: 5,
+      yTicks: ticks(0, 100, 5), yLabelEvery: 2,
+      xLabel: 't in s', yLabel: 's in m',
+      series: series,
+      points: this.pts.map((p, i) => [p.t, p.s, String(i + 1)])
+    });
+    /* v-t-Stufendiagramm: Pro Abschnitt eine waagerechte Linie,
+       senkrechte Verbindeer an den Grenzen = sauberer Knick */
+    const segs = this.segments();
+    const pts = [];
+    segs.forEach(g => { pts.push([g.t0, g.v]); pts.push([g.t1, g.v]); });
+    const vHi = Math.max.apply(null, [5].concat(segs.map(g => Math.abs(g.v)))) * 1.3;
+    const vr = Math.max(5, Math.ceil(vHi / 5) * 5);
+    drawDiagram($('drawVT'), {
+      xMin: 0, xMax: 20, yMin: -vr, yMax: vr,
+      xTicks: ticks(0, 20, 1), xLabelEvery: 5,
+      yTicks: ticks(-vr, vr, 5),
+      xLabel: 't in s', yLabel: 'v in m/s',
+      series: pts.length ? [{ pts: pts, color: cssVar('--curve2') }] : []
+    });
+    $('segList').innerHTML = segs.length
+      ? segs.map((g, i) => '<li>Abschnitt ' + (i + 1) + ': Δs = ' + fmt(g.ds, 1) + ' m, Δt = ' + fmt(g.dt, 1) + ' s → v = ' + fmt(g.v, 2) + ' m/s</li>').join('')
+      : '<li>Noch keine Abschnitte: Tippe Punkte ins s-t-Diagramm.</li>';
+  }
+};
+
+/* ===== 8c) ZEICHNEN, Teil 2: v-t -> s-t ueber Flaechen ===== */
+function genAreaTask(){
+  if(Math.random() < 0.5){
+    const vA = pick([6,8,10]), tA = pick([3,4,5]), tB = pick([4,6,8]);
+    return {
+      story: 'Ein Objekt beschleunigt gleichmäßig in ' + tA + ' s von 0 auf ' + vA + ' m/s und fährt danach ' + tB + ' s lang mit ' + vA + ' m/s weiter.',
+      pts: [[0,0],[tA,vA],[tA + tB,vA]],
+      fillPts: [
+        [[0,0],[tA,vA],[tA,0]],
+        [[tA,0],[tA + tB,vA],[tA + tB,0]]
+      ],
+      f1: 0.5 * tA * vA, f2: tB * vA,
+      hint1: 'Dreieck: 0,5 mal ' + tA + ' s mal ' + vA + ' m/s',
+      hint2: 'Rechteck: ' + tB + ' s mal ' + vA + ' m/s',
+      tMax: tA + tB
+    };
+  }
+  const v1 = pick([6,8,10]), t1 = pick([3,4,5]), tp = pick([2,3]), v2 = pick([3,4,6]), t3 = pick([3,4,5]);
+  return {
+    story: 'Ein Objekt fährt ' + t1 + ' s mit ' + v1 + ' m/s, pausiert ' + tp + ' s und fährt danach ' + t3 + ' s lang mit ' + v2 + ' m/s rückwärts (v = -' + v2 + ' m/s).',
+    pts: [[0,v1],[t1,v1],[t1,0],[t1 + tp,0],[t1 + tp,-v2],[t1 + tp + t3,-v2]],
+    fillPts: [
+      [[0,0],[0,v1],[t1,v1],[t1,0]],
+      [[t1 + tp,0],[t1 + tp,-v2],[t1 + tp + t3,-v2],[t1 + tp + t3,0]]
+    ],
+    f1: v1 * t1, f2: -v2 * t3,
+    hint1: 'Rechteck: ' + t1 + ' s mal ' + v1 + ' m/s',
+    hint2: 'Fläche unter der Zeitachse (negativ): ' + t3 + ' s mal -' + v2 + ' m/s',
+    tMax: t1 + tp + t3
+  };
+}
+function calcNum(id){
+  const raw = ($(id).value || '').trim().replace(',', '.');
+  const x = parseFloat(raw);
+  return isNaN(x) ? null : x;
+}
+const AreaEx = {
+  d: null,
+  solved: false,
+  newTask(){
+    this.d = genAreaTask();
+    this.solved = false;
+    $('areaStory').textContent = 'Aufgabe: ' + this.d.story + ' Berechne Fläche 1, Fläche 2 und die Summe (= Ortsänderung).';
+    ['area1', 'area2', 'areaSum'].forEach(i => { $(i).value = ''; });
+    $('areaFeedback').hidden = true;
+    this.draw();
+  },
+  draw(){
+    const d = this.d;
+    if(!d) return;
+    const xMax = Math.ceil(d.tMax / 5) * 5;
+    const vHi = Math.max.apply(null, [5].concat(d.pts.map(p => Math.abs(p[1]))));
+    const vr = Math.max(5, Math.ceil(vHi * 1.25 / 5) * 5);
+    const cfg = {
+      xMin: 0, xMax: xMax, yMin: -vr, yMax: vr,
+      xTicks: ticks(0, xMax, 1), xLabelEvery: 5,
+      yTicks: ticks(-vr, vr, 5),
+      xLabel: 't in s', yLabel: 'v in m/s',
+      series: [{ pts: d.pts, color: cssVar('--curve2') }]
+    };
+    if(this.solved) cfg.fills = d.fillPts.map(f => ({ pts: f }));
+    drawDiagram($('areaVT'), cfg);
+  },
+  check(){
+    const d = this.d;
+    const a = calcNum('area1'), b = calcNum('area2'), c = calcNum('areaSum');
+    const fb = $('areaFeedback');
+    fb.hidden = false;
+    if(a === null || b === null || c === null){
+      fb.className = 'feedback err';
+      fb.textContent = 'Bitte alle drei Felder mit Zahlen füllen (Komma erlaubt, z. B. 12,5).';
+      return;
+    }
+    const tol = x => Math.max(0.51, Math.abs(x) * 0.01);
+    const okA = Math.abs(a - d.f1) <= tol(d.f1);
+    const okB = Math.abs(b - d.f2) <= tol(d.f2);
+    const sum = d.f1 + d.f2;
+    const okS = Math.abs(c - sum) <= tol(sum);
+    const rows = [];
+    rows.push('Fläche 1: ' + (okA ? 'richtig (' + fmt(d.f1, 1) + ' m).' : 'falsch. Richtig: ' + fmt(d.f1, 1) + ' m. ' + d.hint1 + '.'));
+    rows.push('Fläche 2: ' + (okB ? 'richtig (' + fmt(d.f2, 1) + ' m).' : 'falsch. Richtig: ' + fmt(d.f2, 1) + ' m. ' + d.hint2 + '.'));
+    rows.push('Summe (Ortsänderung): ' + (okS ? 'richtig (' + fmt(sum, 1) + ' m).' : 'falsch. Richtig: ' + fmt(sum, 1) + ' m. Rechne Fläche 1 plus Fläche 2.'));
+    const ok = okA && okB && okS;
+    if(ok){
+      const n = Store.get('solved', 0) + 1;
+      Store.set('solved', n);
+      $('solvedCount').textContent = n;
+      this.solved = true;
+      this.draw();
+      rows.unshift('<p><strong>Richtig! Die Teilflächen ergeben zusammen die Ortsänderung. Gelöste Aufgaben: ' + n + '.</strong></p>');
+    }
+    fb.className = 'feedback ' + (ok ? 'ok' : 'err');
+    fb.innerHTML = rows.map(r => '<p>' + r + '</p>').join('');
+  }
+};
+
+/* ===== 8d) KARTEN: 6 Umdrehkarten + Spaced Repetition =====
+   "Nochmal üben" -> Karte kommt nach 2 neuen Karten zurueck,
+   "Gewusst" -> Karte rutscht ans Ende, 2 Treffer in Folge = sicher.
+   Statistik wird im localStorage gespeichert. */
+const CARDS = [
+  { id: 'steigung', front: 'Was bedeutet die Steigung im s-t-Diagramm?', back: 'Die Geschwindigkeit v. Steil = schnell, flach = langsam, waagerecht = Stillstand, fallend = Rückwärts. Rechnung: v = Δs / Δt.' },
+  { id: 'flaeche', front: 'Was bedeutet die Fläche unter der v-t-Kurve?', back: 'Die Ortsänderung (den Weg). Rechtecke und Dreiecke ausrechnen und addieren. Flächen unterhalb der Zeitachse zählen negativ.' },
+  { id: 'umrechnung', front: 'Wie rechnet man m/s in km/h um - und zurück?', back: 'm/s nach km/h: mal 3,6. km/h nach m/s: geteilt durch 3,6. Merkstrategie: 1 m/s = 3,6 km/h, denn 1 h = 3600 s und 1 km = 1000 m.' },
+  { id: 'waagerecht', front: 'Waagerechte Linie: Was gilt im s-t- und was im v-t-Diagramm?', back: 's-t waagerecht: Stillstand (der Ort ändert sich nicht). v-t waagerecht: konstante Geschwindigkeit (gleichmäßige Bewegung). Nicht verwechseln!' },
+  { id: 'negativ', front: 'Was bedeutet eine negative Geschwindigkeit?', back: 'Rückwärtsfahren. Im v-t-Diagramm liegt die Kurve unter der Zeitachse, im s-t-Diagramm fällt die Kurve. Die Ortsänderung wird negativ.' },
+  { id: 'mittel', front: 'Wie berechnet man die mittlere Geschwindigkeit v̅?', back: 'v̅ = Ortsänderung : Gesamtzeit. Pausen zählen zur Gesamtzeit! Einfaches Mitteln der Abschnittsgeschwindigkeiten ist falsch.' }
+];
+const Cards = {
+  order: [],
+  streaks: {},
+  back: false,
+  init(){
+    const st = Store.get('cards', {});
+    this.streaks = st.streaks || {};
+    this.order = shuffle(CARDS.map(c => c.id));
+    $('btnFlip').addEventListener('click', () => { this.back = !this.back; this.render(); });
+    $('btnKnown').addEventListener('click', () => {
+      const id = this.order[0];
+      this.streaks[id] = (this.streaks[id] || 0) + 1;
+      this.save();
+      this.next(true);
+    });
+    $('btnAgain').addEventListener('click', () => {
+      const id = this.order[0];
+      this.streaks[id] = 0;
+      this.save();
+      this.next(false);
+    });
+    this.render();
+  },
+  save(){ Store.set('cards', { streaks: this.streaks }); },
+  next(known){
+    const id = this.order.shift();
+    if(known) this.order.push(id);
+    else this.order.splice(Math.min(2, this.order.length), 0, id);
+    this.back = false;
+    this.render();
+  },
+  render(){
+    const c = CARDS.find(x => x.id === this.order[0]);
+    $('cardFront').textContent = c.front;
+    $('cardBack').textContent = c.back;
+    $('cardFront').hidden = this.back;
+    $('cardBack').hidden = !this.back;
+    const sure = CARDS.filter(x => (this.streaks[x.id] || 0) >= 2).length;
+    $('cardStats').textContent = 'Karte ' + (this.order.indexOf(c.id) + 1) + ' von ' + CARDS.length + ' in dieser Runde - ' + sure + ' von ' + CARDS.length + ' Karten sicher (gespeichert).';
+  }
+};
+
+/* ===== 8e) Rechner fuer 2 Abschnitte (mit Einheit + Komma-Warnung) ===== */
+function calcRun(){
+  const v1 = calcNum('calcV1'), t1 = calcNum('calcT1'), v2 = calcNum('calcV2'), t2 = calcNum('calcT2');
+  const out = $('calcOut');
+  out.hidden = false;
+  if([v1, t1, v2, t2].some(x => x === null) || t1 + t2 <= 0){
+    out.className = 'feedback err';
+    out.textContent = 'Bitte alle vier Felder mit Zahlen füllen (Komma erlaubt), und die Gesamtzeit muss größer als 0 s sein.';
+    return;
+  }
+  const s1 = v1 * t1, s2 = v2 * t2;
+  const weg = s1 + s2, tg = t1 + t2, vbar = weg / tg;
+  let html = '';
+  html += '<p>Abschnitt 1: v = ' + fmt(v1, 2) + ' m/s (' + fmt(v1 * 3.6, 1) + ' km/h), Ortsänderung = ' + fmt(s1, 2) + ' m</p>';
+  html += '<p>Abschnitt 2: v = ' + fmt(v2, 2) + ' m/s (' + fmt(v2 * 3.6, 1) + ' km/h), Ortsänderung = ' + fmt(s2, 2) + ' m</p>';
+  html += '<p><strong>Ortsänderung gesamt: ' + fmt(weg, 2) + ' m</strong></p>';
+  html += '<p><strong>Gesamtzeit: ' + fmt(tg, 2) + ' s</strong> - Pausen zählen zur Gesamtzeit! (Ein Abschnitt mit v = 0 ist eine Pause.)</p>';
+  html += '<p><strong>Mittlere Geschwindigkeit: v̅ = ' + fmt(vbar, 2) + ' m/s = ' + fmt(vbar * 3.6, 1) + ' km/h</strong></p>';
+  if(Math.abs(v1) > 40 || Math.abs(v2) > 40){
+    html += '<p><strong>Achtung, möglicher Kommafehler:</strong> Werte über 40 m/s sind verdächtig. Zum Umrechnen gilt: m/s mal 3,6 = km/h (nicht geteilt). Beispiel: 90 km/h sind 25 m/s.</p>';
+  }
+  out.className = 'feedback info';
+  out.innerHTML = html;
+}
+
+/* ============================================================
+   9) DETEKTIV: 5 Fehler-Analyse-Fragen mit Sofortbegruendung
+   und Fehlertyp-Verfolgung + Mini-Auswertung mit Uebungstipp.
+   ============================================================ */
+const ERRORS = {
+  stillstand: { label: 'Stillstand vs. konstante Fahrt', tip: 'Übe die Karte „Waagerechte Linie“ im Tab Karten und schau im Tab Experimente genau auf die Stillstandspassagen (z. B. rote Ampel).' },
+  pausen: { label: 'Pausen bei der mittleren Geschwindigkeit', tip: 'Übe die Karte „Mittlere Geschwindigkeit“ und den Rechner im Tab Karten. Merke: Pausen zählen zur Gesamtzeit.' },
+  vorzeichen: { label: 'Vorzeichen bei Rückwärtsfahrt', tip: 'Spiele das Szenario „Hin und Zurück“ im Tab Experimente durch und lies die Karte „Negative Geschwindigkeit“.' },
+  flaeche: { label: 'Flächen unter der v-t-Kurve', tip: 'Übe die Flächen-Aufgabe im Tab Zeichnen (Abschnitt 2) und die Karte „Fläche unter der v-t-Kurve“.' }
+};
+const DETEKTIV = [
+  {
+    q: 'Im v-t-Diagramm verläuft die Kurve waagerecht bei v = 8 m/s. Was macht das Objekt?',
+    opts: ['Es steht (Stillstand).', 'Es fährt mit konstanter Geschwindigkeit weiter.', 'Es wird immer schneller.'],
+    correct: 1,
+    expl: 'Eine waagerechte Linie im v-t-Diagramm heißt: v ändert sich nicht. Das Objekt fährt mit konstanten 8 m/s weiter. Stillstand wäre die Linie v = 0.',
+    type: 'stillstand'
+  },
+  {
+    q: 'Im s-t-Diagramm ist die Kurve waagerecht. Was macht das Objekt?',
+    opts: ['Es fährt mit konstanter Geschwindigkeit.', 'Es steht still.', 'Es fährt rückwärts.'],
+    correct: 1,
+    expl: 'Waagerecht im s-t-Diagramm heißt: Der Ort s ändert sich nicht, das Objekt steht still. Konstante Fahrt wäre eine gerade, steigende Linie.',
+    type: 'stillstand'
+  },
+  {
+    q: 'Ein Radfahrer fährt 10 s lang mit 6 m/s und macht dann 5 s Pause. Wie groß ist die mittlere Geschwindigkeit über die ganze Zeit?',
+    opts: ['6 m/s', '4 m/s', '3 m/s'],
+    correct: 1,
+    expl: 'Weg: 10 s mal 6 m/s = 60 m. Gesamtzeit: 10 s + 5 s = 15 s. Pausen zählen zur Gesamtzeit! v̅ = 60 m : 15 s = 4 m/s.',
+    type: 'pausen'
+  },
+  {
+    q: 'Ein Auto fährt 4 s lang rückwärts mit 3 m/s. Welchen Wert trägt man im v-t-Diagramm ein?',
+    opts: ['+3 m/s', '-3 m/s', '-12 m'],
+    correct: 1,
+    expl: 'Rückwärtsfahren heißt negatives Vorzeichen: v = -3 m/s. Die Ortsänderung nach 4 s wäre -12 m, aber im v-t-Diagramm steht die Geschwindigkeit, nicht der Weg.',
+    type: 'vorzeichen'
+  },
+  {
+    q: 'v-t-Diagramm: 3 s lang steigt v von 0 auf 6 m/s, dann 3 s lang konstant 6 m/s. Wie groß ist die Ortsänderung?',
+    opts: ['18 m', '27 m', '36 m'],
+    correct: 1,
+    expl: 'Dreieck: 0,5 mal 3 s mal 6 m/s = 9 m. Rechteck: 3 s mal 6 m/s = 18 m. Zusammen: 27 m. Die Flächen unter der Kurve werden addiert.',
+    type: 'flaeche'
+  }
+];
+const Det = {
+  idx: 0,
+  score: 0,
+  errors: {},
+  start(){
+    this.idx = 0;
+    this.score = 0;
+    this.errors = {};
+    $('btnDRestart').hidden = true;
+    $('dResult').innerHTML = '';
+    this.render();
+  },
+  render(){
+    const d = DETEKTIV[this.idx];
+    $('dProgress').textContent = 'Frage ' + (this.idx + 1) + ' von ' + DETEKTIV.length;
+    const box = $('dqBox');
+    box.innerHTML = '';
+    const head = document.createElement('p');
+    head.innerHTML = '<strong>' + d.q + '</strong>';
+    box.appendChild(head);
+    const optBtns = [];
+    d.opts.forEach((o, i) => {
+      const b = document.createElement('button');
+      b.className = 'qopt';
+      b.textContent = o;
+      b.addEventListener('click', () => {
+        optBtns.forEach(x => { x.disabled = true; });
+        const right = i === d.correct;
+        if(right){
+          b.classList.add('correct');
+          this.score++;
+        } else {
+          b.classList.add('wrong');
+          optBtns[d.correct].classList.add('correct');
+          this.errors[d.type] = (this.errors[d.type] || 0) + 1;
+        }
+        const fb = document.createElement('div');
+        fb.className = 'feedback ' + (right ? 'ok' : 'err');
+        fb.textContent = (right ? 'Richtig. ' : 'Falsch. ') + d.expl;
+        box.appendChild(fb);
+        const nb = document.createElement('button');
+        nb.className = 'btn primary';
+        nb.style.marginTop = '8px';
+        nb.textContent = (this.idx === DETEKTIV.length - 1) ? 'Auswertung' : 'Weiter';
+        nb.addEventListener('click', () => {
+          this.idx++;
+          if(this.idx < DETEKTIV.length) this.render();
+          else this.finish();
+        });
+        box.appendChild(nb);
+      });
+      optBtns.push(b);
+      box.appendChild(b);
+    });
+  },
+  finish(){
+    const last = Store.get('detektiv', null);
+    Store.set('detektiv', { score: this.score, errors: this.errors, prev: last ? last.score : null });
+    $('dProgress').textContent = 'Auswertung (Ergebnis gespeichert)';
+    $('dqBox').innerHTML = '';
+    let html = '<div class="feedback info">Ergebnis: ' + this.score + ' von ' + DETEKTIV.length + ' richtig.</div>';
+    const entries = Object.entries(this.errors).sort((a, b) => b[1] - a[1]);
+    if(entries.length === 0){
+      html += '<div class="feedback ok">Fehlerfrei! Du hast alle Fallen erkannt.</div>';
+    } else {
+      const t = entries[0][0];
+      html += '<div class="feedback err">Dein Schwachpunkt: ' + ERRORS[t].label + ' (' + entries[0][1] + ' Fehler).</div>';
+      html += '<div class="feedback info"><strong>Empfehlung:</strong> ' + ERRORS[t].tip + '</div>';
+    }
+    $('dResult').innerHTML = html;
+    $('btnDRestart').hidden = false;
+  }
+};
+
+/* ============================================================
+   10) BONUS: KLASSENARBEIT-SIMULATION
+   5 zufaellige Misch-Aufgaben, 10 Minuten Countdown, Punkte-
+   bewertung am Ende, Ergebnis im localStorage.
+   ============================================================ */
+const KARTEN_MC = [
+  { q: 'Die Steigung im s-t-Diagramm bedeutet:', opts: ['die Geschwindigkeit', 'die Ortsänderung (den Weg)', 'die Zeit'], correct: 0 },
+  { q: 'Die Fläche unter der v-t-Kurve bedeutet:', opts: ['die Geschwindigkeit', 'die Ortsänderung (den Weg)', 'die Zeit'], correct: 1 },
+  { q: 'Wie rechnet man m/s in km/h um?', opts: ['mal 3,6', 'geteilt durch 3,6', 'mal 100'], correct: 0 },
+  { q: 'Eine waagerechte Linie im v-t-Diagramm bedeutet:', opts: ['Stillstand', 'konstante Geschwindigkeit', 'Rückwärtsfahrt'], correct: 1 },
+  { q: 'Eine negative Geschwindigkeit bedeutet:', opts: ['Stillstand', 'Bremsen bis zum Stillstand', 'Rückwärtsfahrt'], correct: 2 },
+  { q: 'Die mittlere Geschwindigkeit v̅ berechnet man als:', opts: ['Ortsänderung geteilt durch Gesamtzeit (Pausen zählen mit)', 'Summe der Geschwindigkeiten geteilt durch deren Anzahl', 'Höchstgeschwindigkeit geteilt durch 2'], correct: 0 }
+];
+const KA = {
+  tasks: [],
+  answers: [],
+  left: 600,
+  timer: null,
+  open(){
+    this.build();
+    $('kaOverlay').hidden = false;
+    this.left = 600;
+    this.showTime();
+    clearInterval(this.timer);
+    this.timer = setInterval(() => this.tick(), 1000);
+  },
+  build(){
+    const calc = [pick([genSlope, genArea])(), pick([genUmrechnung, genVbar])()];
+    const mc = shuffle(KARTEN_MC).slice(0, 2);
+    const dq = pick(DETEKTIV);
+    this.tasks = shuffle(calc.concat(mc, [{ q: dq.q, opts: dq.opts, correct: dq.correct }]));
+    this.answers = new Array(this.tasks.length).fill(null);
+    this.render();
+    $('kaResult').innerHTML = '';
+    $('btnKaSubmit').hidden = false;
+  },
+  render(){
+    const wrap = $('kaTasks');
+    wrap.innerHTML = '';
+    this.tasks.forEach((t, i) => {
+      const div = document.createElement('div');
+      div.className = 'card';
+      div.style.margin = '10px 0';
+      const p = document.createElement('p');
+      p.innerHTML = '<strong>Aufgabe ' + (i + 1) + ':</strong> ' + t.q;
+      div.appendChild(p);
+      t.opts.forEach((o, j) => {
+        const lab = document.createElement('label');
+        lab.className = 'optlabel';
+        const inp = document.createElement('input');
+        inp.type = 'radio';
+        inp.name = 'ka' + i;
+        inp.value = j;
+        inp.addEventListener('change', () => { this.answers[i] = j; });
+        lab.appendChild(inp);
+        lab.appendChild(document.createTextNode(o));
+        div.appendChild(lab);
+      });
+      wrap.appendChild(div);
+    });
+  },
+  showTime(){
+    const m = Math.floor(this.left / 60), s = this.left % 60;
+    $('kaTimer').textContent = m + ':' + (s < 10 ? '0' : '') + s;
+  },
+  tick(){
+    this.left--;
+    if(this.left <= 0){
+      this.left = 0;
+      this.showTime();
+      this.submit(true);
+      return;
+    }
+    this.showTime();
+  },
+  submit(timeout){
+    clearInterval(this.timer);
+    let score = 0;
+    const rows = this.tasks.map((t, i) => {
+      const ok = this.answers[i] === t.correct;
+      if(ok) score++;
+      return '<li>Aufgabe ' + (i + 1) + ': ' + (ok ? 'richtig' : 'falsch (richtig: ' + t.opts[t.correct] + ')') + '</li>';
+    });
+    const pct = Math.round(score / this.tasks.length * 100);
+    let note;
+    if(score === 5) note = 'Sehr gut - klassenarbeitsreif!';
+    else if(score === 4) note = 'Gut - fast alles sitzt.';
+    else if(score === 3) note = 'Ganz okay - schau dir deine Fehler an.';
+    else note = 'Übe weiter: Die Tabs Zeichnen, Karten und Detektiv helfen dir.';
+    Store.set('ka', { score: score, total: this.tasks.length, at: new Date().toISOString() });
+    $('kaResult').innerHTML =
+      (timeout ? '<div class="feedback err">Zeit abgelaufen - automatisch abgegeben.</div>' : '') +
+      '<div class="feedback ' + (score >= 4 ? 'ok' : 'err') + '"><strong>Ergebnis: ' + score + ' von ' + this.tasks.length +
+      ' Punkten (' + pct + ' %). ' + note + '</strong></div><ul class="plain">' + rows.join('') + '</ul>';
+    $('btnKaSubmit').hidden = true;
+  },
+  close(){
+    clearInterval(this.timer);
+    $('kaOverlay').hidden = true;
+  }
+};
+
+/* ============================================================
+   11) INITIALISIERUNG
+   ============================================================ */
+function init(){
+  Theme.init();
+  initTabs();
+
+  /* Experimente: Szenario-Liste */
+  const list = $('scenList');
+  SCENARIOS.forEach(sc => {
+    const b = document.createElement('button');
+    b.className = 'btn';
+    b.style.width = '100%';
+    b.style.textAlign = 'left';
+    b.style.margin = '6px 0';
+    b.innerHTML = '<strong>' + sc.title + '</strong><br><span class="dim">' + sc.desc + '</span>';
+    b.addEventListener('click', () => Exp.open(sc.id));
+    list.appendChild(b);
+  });
+  $('btnStart').addEventListener('click', () => { $('btnStart').hidden = true; Exp.start(); });
+  $('btnBackList').addEventListener('click', () => {
+    Exp.playing = false;
+    cancelAnimationFrame(Exp.raf);
+    $('expDetail').hidden = true;
+    $('expList').hidden = false;
+  });
+  $('btnPlay').addEventListener('click', () => Exp.togglePlay());
+  $('btnReset').addEventListener('click', () => { Exp.reset(); $('btnStart').hidden = false; });
+  $('btnFwd1').addEventListener('click', () => Exp.seek(Exp.t + 1));
+  $('btnBack1').addEventListener('click', () => Exp.seek(Exp.t - 1));
+  $('timeRange').addEventListener('input', e => {
+    Exp.playing = false;
+    cancelAnimationFrame(Exp.raf);
+    $('btnPlay').textContent = 'Abspielen';
+    Exp.seek(parseFloat(e.target.value));
+  });
+  $('chkStep').addEventListener('change', e => {
+    if(e.target.checked && Exp.playing) Exp.togglePlay();
+  });
+  $('btnFeyn').addEventListener('click', () => Exp.showFeyn());
+
+  /* Zeichnen */
+  $('drawST').addEventListener('pointerdown', e => { e.preventDefault(); Draw.onTap(e); });
+  $('btnTask').addEventListener('click', () => Draw.startTask());
+  $('btnUndo').addEventListener('click', () => Draw.undo());
+  $('btnClear').addEventListener('click', () => Draw.clearAll());
+  $('btnCheckTask').addEventListener('click', () => Draw.checkTask());
+  $('btnAreaNew').addEventListener('click', () => AreaEx.newTask());
+  $('btnAreaCheck').addEventListener('click', () => AreaEx.check());
+
+  /* Karten und Rechner */
+  Cards.init();
+  $('btnCalc').addEventListener('click', calcRun);
+
+  /* Detektiv */
+  Det.start();
+  $('btnDRestart').addEventListener('click', () => Det.start());
+
+  /* Klassenarbeit */
+  $('btnKA').addEventListener('click', () => KA.open());
+  $('btnKaClose').addEventListener('click', () => KA.close());
+  $('btnKaSubmit').addEventListener('click', () => KA.submit(false));
+
+  /* Persistierte Werte anzeigen */
+  $('solvedCount').textContent = Store.get('solved', 0);
+
+  /* Neu zeichnen bei Designwechsel / Groessenaenderung / Tabwechsel */
+  Redraw.on(() => { if(Exp.sc && !$('expDetail').hidden) Exp.update(); });
+  Redraw.on(() => Draw.redraw());
+  Redraw.on(() => { if(AreaEx.d && !$('tab-zeichnen').hidden) AreaEx.draw(); });
+  window.addEventListener('resize', () => Redraw.all());
+
+  /* Erste Zeichnung */
+  Draw.redraw();
+  AreaEx.newTask();
+
+  /* Zuletzt benutzten Tab wiederherstellen */
+  selectTab(Store.get('tab', 'experimente'), true);
+}
+init();
+</script>
+</body>
+</html>
